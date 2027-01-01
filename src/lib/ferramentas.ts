@@ -35,8 +35,15 @@ export const FERRAMENTAS: Ferramenta[] = [
     ["Três achados", "Leia a planilha que anexei, confira se os dados fazem sentido e me diga as três coisas mais importantes."],
     ["Comparar meses", "Compare os meses da planilha que anexei e mostre num gráfico o que subiu e o que caiu."],
     ["Limpar", "Limpe a planilha que anexei: tire repetidos, acerte datas e valores e me devolva o arquivo corrigido."]] },
+  { id: "aft", nome: "Programar em Aft", curto: "Escreve, confere e roda na linguagem Aft", dica: "O que você quer fazer ou entender na Aft?", icone: "aft", maquina: true, exemplos: [
+    ["Começar do zero", "Me ensine a Aft em cinco passos, com um programa pequeno em cada um. Rode cada programa e mostre a saída."],
+    ["Uma API com testes", "Crie uma API em Aft com o Kiln para cadastrar e listar produtos, com testes, e rode os testes."],
+    ["Entender um erro", "Explique o erro AFT0103 da Aft, mostre um código que causa e o conserto."],
+    ["Um agente em Aft", "Faça em Aft um agente com uma ferramenta que soma despesas, usando o modelo simulado para testar sem chave."]] },
   { id: "traduz", nome: "Traduzir", curto: "Natural, com o que ficou em dúvida", dica: "Cole o texto e diga para qual língua", icone: "lingua", exemplos: [
     ["E-mail em inglês", "Traduza para o inglês, com tom de trabalho, mantendo o sentido:\n\n"],
     ["Explicar expressões", "Traduza para o português do Brasil e explique as expressões difíceis:\n\n"]] },
 ];
 export const ferramenta = (id?: string) => FERRAMENTAS.find((f) => f.id === id);
+/** Pergunta sobre a linguagem Aft na conversa comum: o motor atende com a documentação dela à mão. */
+export const falaDeAft = (t: string) => /\.aft\b|\baft\.toml\b|\bArcane\.[A-Z]|\bAFT\d{4}\b|(^|[\s"'`(])aft-lang\b|\b(linguagem|em|na|da|de|com|o que é|sobre|a) (a )?["'`]?aft\b|```aft|\baft (run|check|test|new|fmt|guia|mcp|explain|praticar|build)\b/i.test(t);

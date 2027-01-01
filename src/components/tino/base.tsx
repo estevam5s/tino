@@ -1,5 +1,5 @@
 "use client";
-import { ferramenta } from "@/lib/ferramentas";
+import { falaDeAft, ferramenta } from "@/lib/ferramentas";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 /** Tudo que a tela pede ao motor passa por aqui. */
 export async function pede<T = unknown>(p: string, o: { m?: string; j?: unknown; corpo?: BodyInit; onde?: "motor" | "ollama" } = {}): Promise<T> {
@@ -66,7 +66,7 @@ export async function comeca(t: string, anexos: Anexo[], modelo: string, modo: M
   // A lista pode não ter chegado ainda: quem escreve logo que a tela abre não pode cair no modo demorado.
   modelo = direto(modelo, modo, modelos.length ? modelos : (await pede<{ data: Modelo[] }>(`model?${em(RAIZ)}`).catch(() => ({ data: [] }))).data);
   let dir = pasta ?? RAIZ; if (!pasta && (modo === "agente" || ferramenta(modo)?.maquina)) { dir = `${P_TAREFAS}/${new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-")}-${slug(curtoTitulo(t)).slice(0, 28) || "tarefa"}`; await grava(`${dir}/.tino`, "\n"); if (anexos.length) for (const a of anexos) await grava(`${dir}/${a.nome.replace(/[^\p{L}\p{N}._ -]/gu, "_").replace(/^\.+/, "")}`, bytes(a.uri)); }
-  const { data } = await pede<{ data: Sessao }>("session", { j: { title: curtoTitulo(t || anexos[0]?.nome || ""), agent: modo, model: ref(modelo), location: { directory: dir } } });
+  const { data } = await pede<{ data: Sessao }>("session", { j: { title: curtoTitulo(t || anexos[0]?.nome || ""), agent: modo === "conversa" && falaDeAft(t) ? "aftdoc" : modo, model: ref(modelo), location: { directory: dir } } });
   await manda(data.id, t, anexos); return data.id;
 }
 export const manda = (id: string, t: string, anexos: Anexo[]) => pede(`session/${id}/prompt`, { j: { text: t.trim() || "Veja o anexo.", ...(anexos.length ? { files: anexos.map((a) => ({ uri: a.uri, name: a.nome })) } : {}) } });
