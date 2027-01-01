@@ -33,7 +33,7 @@ jobs:
           MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /Qp /DV=$V /DArco=${{ matrix.arco }} "/DPasta=$(cygpath -w "$PWD/saida/app")" "/O$(cygpath -w "$PWD/saida")" pacotes\\tino.iss
           rm -rf saida/app
           MSYS2_ARG_CONV_EXCL='*' "saida/Tino-$V-windows-${{ matrix.arco }}.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
-          mkdir -p prova; (sleep 25; powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('prova/tela.png')") &
+          mkdir -p prova; (for i in $(seq 90); do sleep 1; [ -f prova/pronta ] && break; done; powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('prova/tela.png')") &
           P="$(cygpath "$LOCALAPPDATA")/Programs/Tino/Tino.exe"; ls -la "$P"; TINO_PROVA="$(cygpath -w "$PWD/prova")" "$P"; cat prova/prova.txt; wait
       - if: matrix.so == 'macos'
         run: |
@@ -86,8 +86,8 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "10.0.x" }
-      # o pacote da Apple e o Xcode precisam ser do mesmo número: 26.0 com 26.0
-      - run: sudo xcode-select -s /Applications/Xcode_26.0.1.app; xcodebuild -version; dotnet workload install ios; xcrun simctl list runtimes
+      # o pacote da Apple é o 26.0; o Xcode 26.2 é o primeiro da máquina que tem simulador
+      - run: sudo xcode-select -s /Applications/Xcode_26.2.app; xcodebuild -version; dotnet workload install ios; xcrun simctl list runtimes
       - run: |
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); mkdir -p saida prova
           dotnet build Tino.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ArchiveOnBuild=false -v q --nologo

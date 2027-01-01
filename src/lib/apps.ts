@@ -1,10 +1,9 @@
 import "server-only";
 import { open, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import type { Apps, Pacote } from "./pacotes";
 /** Os aplicativos ficam num volume da VPS, fora da imagem: APPS/<arquivo> e APPS/apps.json, feito por apps/publicar.sh. */
 const PASTA = process.env.APPS || "/apps";
-export type Pacote = { alvo: string; arquivo: string; sha256: string; bytes: number };
-export type Apps = { versao: string; data: string; notas: string[]; pacotes: Pacote[] };
 const VAZIO: Apps = { versao: "", data: "", notas: [], pacotes: [] };
 let g: { em: number; v: Apps } | null = null;
 export async function versaoApps(): Promise<Apps> {
@@ -14,4 +13,3 @@ export async function versaoApps(): Promise<Apps> {
   g = { em: Date.now(), v }; return v;
 }
 export const abre = (arquivo: string) => open(path.join(PASTA, arquivo), "r");
-export const mega = (b: number) => `${Math.round(b / 1048576)} MB`;
