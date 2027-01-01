@@ -1,8 +1,9 @@
 #!/bin/bash
-# Leva os pacotes de uma montagem do GitHub para a VPS. Uso: apps/publicar.sh NUMERO_DA_MONTAGEM   (SO_LOCAL=pasta só prepara)
+# Leva os pacotes de uma montagem do GitHub para a VPS. Uso: apps/publicar.sh MONTAGEM [MONTAGEM...]   (SO_LOCAL=pasta só prepara)
+# Com mais de uma, o pacote repetido vale o da última: serve para refazer um sistema só.
 # Troca apps.json por último: quem estiver baixando a versão anterior não perde o arquivo.
-set -euo pipefail; cd "$(dirname "$0")"; R=$1; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
-gh run download "$R" -R estevam5s/tino -p 'pacote-*' -D "$T/b"; mkdir "$T/p"; find "$T/b" -type f -name "Tino-$V-*" -exec mv {} "$T/p/" \;
+set -euo pipefail; cd "$(dirname "$0")"; [ $# -gt 0 ]; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+mkdir "$T/p"; for R in "$@"; do gh run download "$R" -R estevam5s/tino -p 'pacote-*' -D "$T/b$R"; find "$T/b$R" -type f -name "Tino-$V-*" -exec mv -f {} "$T/p/" \;; done
 python3 - "$T/p" "$V" novidades.txt <<'P'
 import sys,os,json,hashlib,datetime
 d,v,n=sys.argv[1:]; alvos=["windows-x64","windows-arm64","macos-arm64","macos-x64","linux-x64-deb","linux-arm64-deb","linux-x64","linux-arm64","android","ios"]; r={}
