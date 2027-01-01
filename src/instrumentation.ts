@@ -1,0 +1,1 @@
+export async function register() { if (process.env.NEXT_RUNTIME !== "nodejs" || !process.env.DATABASE_URL) return; const { migrate } = await import("./lib/db"); try { await migrate(); } catch (e) { console.error("[tino] início falhou", e); } }

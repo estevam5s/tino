@@ -1,0 +1,3 @@
+"use client";
+import { useEffect, useState } from "react";
+export function MudaTema() { const [v, setV] = useState("claro"); useEffect(() => setV(localStorage.getItem("tino_tema") ?? "sistema"), []); return <div className="flex gap-1.5">{[["claro", "Claro"], ["escuro", "Escuro"], ["sistema", "Do aparelho"]].map(([k, n]) => <button key={k} type="button" aria-pressed={v === k} className="tn-pil" onClick={() => { setV(k); if (k === "sistema") localStorage.removeItem("tino_tema"); else localStorage.setItem("tino_tema", k); document.documentElement.dataset.tema = k === "sistema" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro") : k; }}>{n}</button>)}</div>; }

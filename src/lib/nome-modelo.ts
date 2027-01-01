@@ -1,0 +1,2 @@
+/** Nome de modelo do Ollama: "qwen3.5:2b" ou "autor/modelo:tag". Devolve as partes ou null. */
+export function partesModelo(n: string) { const m = n.trim().toLowerCase().match(/^(?:([a-z0-9][\w-]{0,60})\/)?([a-z0-9][\w.-]{0,80})(?::([a-z0-9][\w.-]{0,80}))?$/); return m ? { espaco: m[1] ?? "library", nome: m[2], tag: m[3] ?? "latest", inteiro: `${m[1] ? `${m[1]}/` : ""}${m[2]}:${m[3] ?? "latest"}` } : null; }

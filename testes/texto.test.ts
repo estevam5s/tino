@@ -1,0 +1,12 @@
+import { test } from "node:test"; import assert from "node:assert/strict";
+import { achaCriacao, cerca, leve } from "../src/lib/md-leve"; import { partesModelo } from "../src/lib/nome-modelo"; import { LEGAL } from "../src/lib/legal"; import { LEGAL_LINKS } from "../src/lib/legal-links";
+const PAG = "<!DOCTYPE html>\n<html><head><title>Oi</title></head><body><h1>Oi</h1><script>1</script></body></html>";
+test("página solta vira código", () => { const c = achaCriacao(`Pronto:\n${PAG}\nGostou?`)!; assert.equal(c.tipo, "html"); assert.equal(c.titulo, "Oi"); assert.equal(c.texto, PAG); });
+test("página já marcada fica como está", () => { const t = "Veja\n```html\n" + PAG + "\n```\nfim"; assert.equal(cerca(t), t); assert.equal(achaCriacao(t)!.texto, PAG); });
+test("etiqueta errada é corrigida", () => { assert.equal(achaCriacao("```markdown\n" + PAG + "\n```")!.tipo, "html"); assert.equal(achaCriacao("```\n" + PAG + "\n```")!.texto, PAG); assert.ok(cerca("```js\n1\n```").startsWith("```js")); });
+test("página com crase tripla dentro", () => assert.ok(achaCriacao(PAG.replace("1<", "`a` ```b``` <"))!.texto.includes("```b```")));
+test("página pela metade, enquanto chega", () => assert.match(leve("<!DOCTYPE html>\n<html><body><h1>O"), /class="cod"/));
+test("texto comum não muda", () => assert.equal(cerca("A tag <html> é a raiz?".replace("<html>", "html")), "A tag html é a raiz?"));
+test("nada do modelo vira HTML", () => { const h = leve('<img src=x onerror=alert(1)>\n\n[a](javascript:alert(1)) ![b](http://x/y.png "z") <script>alert(1)</script>\n\n```"><b>\n</code><script>\n```'); assert.ok(!/<img|<script|href="javascript|<b>/i.test(h), h); });
+test("nome de modelo", () => { assert.equal(partesModelo("Qwen3.5:2b")!.inteiro, "qwen3.5:2b"); assert.equal(partesModelo("autor/x")!.inteiro, "autor/x:latest"); for (const x of ["../x", "a b", "http://x/y", "a/b/c", ""]) assert.equal(partesModelo(x), null); });
+test("nove documentos, todos no rodapé", () => { assert.equal(LEGAL.length, 9); assert.deepEqual(LEGAL.map((d) => `/legal/${d.slug}`).sort(), LEGAL_LINKS.map((l) => l[0]).sort()); assert.ok(!/[—–]/.test(JSON.stringify(LEGAL))); });

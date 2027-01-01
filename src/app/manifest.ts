@@ -1,0 +1,2 @@
+import type { MetadataRoute } from "next";
+export default function manifest(): MetadataRoute.Manifest { return { name: "Tino", short_name: "Tino", description: "Converse com a IA que você escolher", start_url: "/novo", scope: "/", display: "standalone", background_color: "#fbfbfa", theme_color: "#17161a", lang: "pt-BR", icons: [{ src: "/icone-192.png", sizes: "192x192", type: "image/png" }, { src: "/icone-512.png", sizes: "512x512", type: "image/png" }] }; }

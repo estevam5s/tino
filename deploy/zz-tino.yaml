@@ -1,0 +1,29 @@
+# 31/12/2026: Tino, conversa com IA (contêiner tino, /opt/tino). O motor (tino-motor) e o ollama não são publicados.
+http:
+  middlewares:
+    tino-ratelimit: { rateLimit: { average: 50, period: 1s, burst: 150 } }
+  routers:
+    https-tino:
+      rule: "Host(`tino.77-216-203-35.sslip.io`)"
+      service: tino
+      entryPoints: [https]
+      priority: 100
+      middlewares: [compressao-estevam@file, tino-ratelimit]
+      tls: { certResolver: letsencrypt }
+    # eventos ao vivo e download de modelo: sem compressão, que seguraria a resposta
+    https-tino-direto:
+      rule: "Host(`tino.77-216-203-35.sslip.io`) && (Path(`/api/motor/event`) || PathPrefix(`/api/ollama/`) || PathPrefix(`/api/motor/fs/`))"
+      service: tino
+      entryPoints: [https]
+      priority: 200
+      middlewares: [tino-ratelimit]
+      tls: {} # usa o certificado da rota de cima; duas rotas pedindo juntas dão erro
+    http-tino:
+      rule: "Host(`tino.77-216-203-35.sslip.io`)"
+      service: tino
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    tino:
+      loadBalancer: { passHostHeader: true, servers: [{ url: "http://tino:3000/" }] }

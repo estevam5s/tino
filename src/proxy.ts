@@ -1,0 +1,7 @@
+import { NextResponse, type NextRequest } from "next/server";
+export function proxy(req: NextRequest) {
+  if (req.cookies.get("tino_sessao")) return NextResponse.next();
+  const p = req.nextUrl.pathname; if (p.startsWith("/api/")) return NextResponse.json({ erro: "Sessão expirada. Entre de novo." }, { status: 401 });
+  const u = req.nextUrl.clone(); u.pathname = "/login"; u.search = `?next=${encodeURIComponent(p)}`; return NextResponse.redirect(u);
+}
+export const config = { matcher: ["/novo", "/c/:path*", "/conversas", "/projetos/:path*", "/criacoes", "/modelos", "/ajustes", "/api/motor/:path*", "/api/ollama/:path*"] };
