@@ -95,7 +95,7 @@ jobs:
         run: |
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); mkdir -p saida prova
           dotnet build Tino.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ArchiveOnBuild=false -v q --nologo
-          A=$(find Tino.iOS/bin/Release -name 'Tino.app' -path '*ios-arm64*' | head -1); for b in libSkiaSharp libHarfBuzzSharp; do test -s "$A/Frameworks/$b.framework/$b"; done; mkdir -p p/Payload; cp -R "$A" p/Payload/; (cd p && zip -qry "../saida/Tino-$V-iphone.ipa" Payload); rm -rf p; ls -la saida; plutil -p "$A/Info.plist" | grep -iE "bundle|minimum" | head
+          A=$(find Tino.iOS/bin/Release -name 'Tino.app' -path '*ios-arm64*' | head -1); for b in libSkiaSharp libHarfBuzzSharp; do test -s "$A/Frameworks/$b.framework/$b"; done; for b in SkiaSharp HarfBuzzSharp; do grep -qa "@rpath/lib$b.framework" "$A/$b.dll"; done; mkdir -p p/Payload; cp -R "$A" p/Payload/; (cd p && zip -qry "../saida/Tino-$V-iphone.ipa" Payload); rm -rf p; ls -la saida; plutil -p "$A/Info.plist" | grep -iE "bundle|minimum" | head
       - if: inputs.so != 'simulador'
         uses: actions/upload-artifact@v4
         with: { name: pacote-iphone, path: apps/saida, retention-days: 14, compression-level: 0 }
