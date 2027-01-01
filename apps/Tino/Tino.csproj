@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><RootNamespace>Tino</RootNamespace><AssemblyName>Tino.Nucleo</AssemblyName></PropertyGroup>
+  <ItemGroup><AvaloniaResource Include="Assets\**" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Controls.WebView" />
+    <PackageReference Include="Markdig" />
+  </ItemGroup>
+</Project>

@@ -21,7 +21,7 @@ export async function cortarExcesso(admin: number, limite: number, fica: number)
 
 /** "Chrome no Mac", a partir do que o navegador informa. */
 export function aparelho(ua: string | null) {
-  const u = ua ?? "";
+  const u = ua ?? ""; if (u.startsWith("Aplicativo do Tino")) return u;
   const nav = /Edg\//.test(u) ? "Edge" : /OPR\//.test(u) ? "Opera" : /Firefox\//.test(u) ? "Firefox" : /Chrome\//.test(u) ? "Chrome ou Brave" : /Safari\//.test(u) ? "Safari" : "Navegador desconhecido";
   const so = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac OS X/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "";
   return so ? `${nav} no ${so}` : nav;
@@ -40,7 +40,7 @@ export async function novas(admin: number, esta: number): Promise<Nova[]> {
 
 const NOMES: Record<string, string> = {
   login: "Entrou na conta", senha_certa: "Senha certa, pediu a segunda etapa", segunda_etapa_errada: "Segunda etapa recusada", chave_recusada: "Chave recusada", encerrar_sessao: "Encerrou uma sessão",
-  trancar_tudo: "Encerrou todas as sessões", bloquear_ip: "Bloqueou um endereço", liberar_ip: "Liberou um endereço", regras_acesso: "Mudou as regras de acesso", trocar_foto: "Trocou a foto", remover_foto: "Removeu a foto", baixar_dados: "Baixou os dados da conta",
+  trancar_tudo: "Encerrou todas as sessões", bloquear_ip: "Bloqueou um endereço", liberar_ip: "Liberou um endereço", regras_acesso: "Mudou as regras de acesso", trocar_foto: "Trocou a foto", remover_foto: "Removeu a foto", baixar_dados: "Baixou os dados da conta", liberar_app: "Liberou um aplicativo", recusar_app: "Recusou um aplicativo", sair_app: "Saiu de um aplicativo",
 };
 const nomeDe = (a: string) => NOMES[a] ?? a.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 

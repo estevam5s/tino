@@ -1,0 +1,79 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Tino.App" Name="Tino" RequestedThemeVariant="Default">
+  <Application.Resources><ResourceDictionary>
+    <FontFamily x:Key="Letra">avares://Tino.Nucleo/Assets/Fontes#Instrument Sans</FontFamily>
+    <FontFamily x:Key="Mono">avares://Tino.Nucleo/Assets/Fontes#Geist Mono</FontFamily>
+    <ResourceDictionary.ThemeDictionaries>
+      <ResourceDictionary x:Key="Light">
+        <SolidColorBrush x:Key="papel" Color="#ffffff" /><SolidColorBrush x:Key="f0" Color="#fbfbfa" /><SolidColorBrush x:Key="f1" Color="#f6f6f4" /><SolidColorBrush x:Key="f2" Color="#efeeeb" />
+        <SolidColorBrush x:Key="linha" Color="#e4e3df" /><SolidColorBrush x:Key="linha2" Color="#cfcdc7" />
+        <SolidColorBrush x:Key="t1" Color="#17161a" /><SolidColorBrush x:Key="t2" Color="#4b4953" /><SolidColorBrush x:Key="t3" Color="#6f6d78" />
+        <SolidColorBrush x:Key="sol" Color="#ffb800" /><SolidColorBrush x:Key="solf" Color="#fff3cf" /><SolidColorBrush x:Key="alerta" Color="#b3261e" /><SolidColorBrush x:Key="alertaf" Color="#fdecea" />
+        <SolidColorBrush x:Key="cPalavra" Color="#8a3ffc" /><SolidColorBrush x:Key="cTexto" Color="#0e6b3a" /><SolidColorBrush x:Key="cNumero" Color="#a14a00" />
+        <SolidColorBrush x:Key="veu" Color="#59000000" /><BoxShadows x:Key="sombra">0 10 34 -12 #2817161a</BoxShadows><BoxShadows x:Key="sombra2">0 18 50 -14 #5717161a</BoxShadows>
+      </ResourceDictionary>
+      <ResourceDictionary x:Key="Dark">
+        <SolidColorBrush x:Key="papel" Color="#1f1f1e" /><SolidColorBrush x:Key="f0" Color="#121211" /><SolidColorBrush x:Key="f1" Color="#181816" /><SolidColorBrush x:Key="f2" Color="#292927" />
+        <SolidColorBrush x:Key="linha" Color="#2e2e2b" /><SolidColorBrush x:Key="linha2" Color="#454541" />
+        <SolidColorBrush x:Key="t1" Color="#f1f0ec" /><SolidColorBrush x:Key="t2" Color="#c6c5bf" /><SolidColorBrush x:Key="t3" Color="#97968f" />
+        <SolidColorBrush x:Key="sol" Color="#ffb800" /><SolidColorBrush x:Key="solf" Color="#3b3010" /><SolidColorBrush x:Key="alerta" Color="#ff9a90" /><SolidColorBrush x:Key="alertaf" Color="#3b1d1b" />
+        <SolidColorBrush x:Key="cPalavra" Color="#c8a8ff" /><SolidColorBrush x:Key="cTexto" Color="#8fd6a8" /><SolidColorBrush x:Key="cNumero" Color="#ffc078" />
+        <SolidColorBrush x:Key="veu" Color="#8c000000" /><BoxShadows x:Key="sombra">0 16 44 -14 #99000000</BoxShadows><BoxShadows x:Key="sombra2">0 22 60 -16 #b3000000</BoxShadows>
+      </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+  </ResourceDictionary></Application.Resources>
+  <Application.Styles>
+    <FluentTheme><FluentTheme.Palettes><ColorPaletteResources x:Key="Light" Accent="#c98f00" /><ColorPaletteResources x:Key="Dark" Accent="#ffb800" /></FluentTheme.Palettes></FluentTheme>
+    <Style Selector="Window, UserControl, FlyoutPresenter, ToolTip"><Setter Property="FontFamily" Value="{DynamicResource Letra}" /><Setter Property="Foreground" Value="{DynamicResource t1}" /></Style>
+    <Style Selector="Window"><Setter Property="Background" Value="{DynamicResource f0}" /></Style>
+    <Style Selector="SelectableTextBlock"><Setter Property="SelectionBrush" Value="#66ffb800" /></Style>
+
+    <Style Selector="Button"><Setter Property="Padding" Value="0" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="10" /><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource t1}" /><Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="Cursor" Value="Hand" /><Setter Property="FocusAdorner"><FocusAdornerTemplate><Border BorderThickness="2" CornerRadius="10" BorderBrush="{DynamicResource sol}" Margin="-1" /></FocusAdornerTemplate></Setter></Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource f2}" /><Setter Property="Foreground" Value="{DynamicResource t1}" /><Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" /></Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource f2}" /><Setter Property="Foreground" Value="{DynamicResource t1}" /><Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" /></Style>
+    <Style Selector="Button:disabled"><Setter Property="Opacity" Value=".45" /></Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="{TemplateBinding Background}" /><Setter Property="Foreground" Value="{TemplateBinding Foreground}" /><Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" /></Style>
+
+    <Style Selector="Button.ic"><Setter Property="Width" Value="36" /><Setter Property="Height" Value="36" /><Setter Property="Foreground" Value="{DynamicResource t2}" /></Style>
+    <Style Selector="Button.mi"><Setter Property="Width" Value="32" /><Setter Property="Height" Value="32" /><Setter Property="Foreground" Value="{DynamicResource t3}" /></Style>
+    <Style Selector="Button.b"><Setter Property="Height" Value="38" /><Setter Property="Padding" Value="15,0" /><Setter Property="CornerRadius" Value="12" /><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha2}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="Button.b1"><Setter Property="Background" Value="{DynamicResource t1}" /><Setter Property="BorderBrush" Value="{DynamicResource t1}" /><Setter Property="Foreground" Value="{DynamicResource papel}" /></Style>
+    <Style Selector="Button.b1:pointerover /template/ ContentPresenter, Button.b1:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource t2}" /><Setter Property="Foreground" Value="{DynamicResource papel}" /></Style>
+    <Style Selector="Button.peq"><Setter Property="Height" Value="34" /><Setter Property="Padding" Value="12,0" /><Setter Property="FontSize" Value="13.5" /></Style>
+    <Style Selector="Button.manda"><Setter Property="Width" Value="36" /><Setter Property="Height" Value="36" /><Setter Property="CornerRadius" Value="12" /><Setter Property="Background" Value="{DynamicResource t1}" /><Setter Property="Foreground" Value="{DynamicResource papel}" /></Style>
+    <Style Selector="Button.manda:pointerover /template/ ContentPresenter, Button.manda:pressed /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource sol}" /><Setter Property="Foreground" Value="#17161a" /></Style>
+    <Style Selector="Button.item"><Setter Property="MinHeight" Value="38" /><Setter Property="Padding" Value="11,6" /><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="Normal" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+    <Style Selector="Button.fraco"><Setter Property="Foreground" Value="{DynamicResource t2}" /></Style>
+    <Style Selector="Button.aqui"><Setter Property="Background" Value="{DynamicResource f2}" /><Setter Property="Foreground" Value="{DynamicResource t1}" /></Style>
+    <Style Selector="Button.ficha"><Setter Property="Height" Value="36" /><Setter Property="Padding" Value="14,0" /><Setter Property="CornerRadius" Value="18" /><Setter Property="FontWeight" Value="Normal" /><Setter Property="Background" Value="{DynamicResource f2}" /><Setter Property="Foreground" Value="{DynamicResource t2}" /></Style>
+    <Style Selector="Button.ficha:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource linha2}" /></Style>
+    <Style Selector="Button.pil"><Setter Property="Height" Value="34" /><Setter Property="Padding" Value="12,0" /><Setter Property="FontSize" Value="13" /><Setter Property="FontWeight" Value="Normal" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource linha}" /></Style>
+    <Style Selector="Button.pil.aqui"><Setter Property="Background" Value="{DynamicResource t1}" /><Setter Property="BorderBrush" Value="{DynamicResource t1}" /><Setter Property="Foreground" Value="{DynamicResource papel}" /></Style>
+    <Style Selector="Button.pil.aqui:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource t2}" /><Setter Property="Foreground" Value="{DynamicResource papel}" /></Style>
+    <Style Selector="Button.modo"><Setter Property="Height" Value="34" /><Setter Property="Padding" Value="10,0" /><Setter Property="Background" Value="{DynamicResource solf}" /></Style>
+    <Style Selector="Button.cartao"><Setter Property="CornerRadius" Value="18" /><Setter Property="Padding" Value="16" /><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="VerticalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Top" /><Setter Property="FontWeight" Value="Normal" /></Style>
+    <Style Selector="Button.cartao:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha2}" /></Style>
+    <Style Selector="Button.perigo"><Setter Property="Foreground" Value="{DynamicResource alerta}" /></Style>
+    <Style Selector="Button.perigo:pointerover /template/ ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource alerta}" /></Style>
+
+    <Style Selector="Border.cartao"><Setter Property="CornerRadius" Value="18" /><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="Border.caixa"><Setter Property="CornerRadius" Value="22" /><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha2}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BoxShadow" Value="{DynamicResource sombra}" /></Style>
+    <Style Selector="Border.caixa:focus-within"><Setter Property="BorderBrush" Value="{DynamicResource t3}" /></Style>
+
+    <Style Selector="TextBox"><Setter Property="MinHeight" Value="44" /><Setter Property="Padding" Value="14,10" /><Setter Property="FontSize" Value="15" /><Setter Property="CornerRadius" Value="12" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha2}" /><Setter Property="Foreground" Value="{DynamicResource t1}" /><Setter Property="CaretBrush" Value="{DynamicResource t1}" /><Setter Property="SelectionBrush" Value="#66ffb800" /><Setter Property="SelectionForegroundBrush" Value="{DynamicResource t1}" /></Style>
+    <Style Selector="TextBox /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{TemplateBinding Background}" /><Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" /><Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" /></Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{TemplateBinding Background}" /><Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" /></Style>
+    <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{TemplateBinding Background}" /><Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" /></Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement"><Setter Property="Background" Value="{TemplateBinding Background}" /><Setter Property="BorderBrush" Value="{DynamicResource t1}" /><Setter Property="BorderThickness" Value="{TemplateBinding BorderThickness}" /></Style>
+    <Style Selector="TextBox"><Setter Property="PlaceholderForeground" Value="{DynamicResource t3}" /></Style>
+    <Style Selector="TextBox /template/ TextBlock#PART_Placeholder, TextBox /template/ TextBlock#PART_Watermark"><Setter Property="Opacity" Value="1" /><Setter Property="Foreground" Value="{DynamicResource t3}" /></Style>
+    <Style Selector="TextBox.nu"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="VerticalContentAlignment" Value="Top" /></Style>
+    <Style Selector="ComboBox"><Setter Property="MinHeight" Value="44" /><Setter Property="Padding" Value="14,0" /><Setter Property="FontSize" Value="15" /><Setter Property="CornerRadius" Value="12" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+    <Style Selector="ToggleSwitch"><Setter Property="OnContent" Value="" /><Setter Property="OffContent" Value="" /><Setter Property="MinWidth" Value="0" /></Style>
+
+    <Style Selector="FlyoutPresenter.solto"><Setter Property="Padding" Value="6" /><Setter Property="CornerRadius" Value="16" /><Setter Property="MaxWidth" Value="460" /><Setter Property="MaxHeight" Value="540" /><Setter Property="Background" Value="{DynamicResource papel}" /><Setter Property="BorderBrush" Value="{DynamicResource linha}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="ToolTip"><Setter Property="Background" Value="{DynamicResource t1}" /><Setter Property="Foreground" Value="{DynamicResource papel}" /><Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="10,6" /><Setter Property="FontSize" Value="12.5" /></Style>
+    <Style Selector="ToolTip TextBlock"><Setter Property="Foreground" Value="{DynamicResource papel}" /></Style>
+    <Style Selector="Border.gira"><Style.Animations><Animation Duration="0:0:0.9" IterationCount="INFINITE"><KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame></Animation></Style.Animations></Style>
+    <Style Selector="Border.entra"><Style.Animations><Animation Duration="0:0:0.22" Easing="CubicEaseOut"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame></Animation></Style.Animations></Style>
+  </Application.Styles>
+</Application>
