@@ -2,8 +2,8 @@
  *  Só descreve o que existe hoje: mudou o sistema, mude aqui. Não é parecer jurídico. */
 export type Secao = { h: string; p?: string[]; l?: string[] };
 export type DocLegal = { slug: string; titulo: string; resumo: string; secoes: Secao[] };
-export const LEGAL_DATA = "31 de dezembro de 2026";
-export const LEGAL_ISO = "2026-12-31";
+export const LEGAL_DATA = "1º de janeiro de 2027";
+export const LEGAL_ISO = "2027-01-01";
 const CONTATO = "[página de suporte](/suporte)";
 export const LEGAL: DocLegal[] = [
   { slug: "termos", titulo: "Termos de Uso", resumo: "O que é o Tino, quem pode usar e o que não fazer.", secoes: [
@@ -18,15 +18,15 @@ export const LEGAL: DocLegal[] = [
     { h: "1. Quem é responsável", p: [`Estevam Souza, desenvolvedor, pessoa física, no Brasil. Fale pela ${CONTATO}.`] },
     { h: "2. Quem visita o site", p: ["O site conta páginas vistas com um medidor próprio, sem cookie e sem identificar a pessoa. O servidor registra IP, horário e endereço pedido, para segurança e para resolver defeitos. Base legal: legítimo interesse (LGPD, art. 7º, IX).", "O que você escreve na caixa da página inicial fica só no seu navegador até você entrar e enviar."] },
     { h: "3. Quem escreve", p: ["Formulário: nome, e-mail, assunto e mensagem, para responder.", "Chat: o que você escrever, os arquivos que mandar e o e-mail, se deixar. Fica no servidor de atendimento do responsável (Chatwoot, na Contabo). Não mande senha, chave nem documento."] },
-    { h: "4. Quem usa o aplicativo", l: ["Nome, e-mail e o resumo da senha.", "Sessões e tentativas de login: IP, navegador, data e hora (Marco Civil da Internet, art. 15).", "Registro de ações como apagar conversa, baixar modelo e guardar chave.", "Conversas, anexos, projetos e arquivos criados, guardados no contêiner do motor.", "Chaves de API dos provedores que você ligar."] },
-    { h: "5. Para onde vai a conversa", l: ["Modelo do Ollama, no modo Conversa: fica no servidor.", "Modelo da nuvem: a mensagem, o histórico da conversa e os anexos vão para o provedor escolhido.", "Modelos gratuitos do OpenCode Zen: passam pelos servidores desse serviço.", "Modos Pesquisa e Agente: os termos da busca e o endereço das páginas abertas saem para a internet.", "Ditado: a transcrição é feita pelo navegador, que pode mandar o áudio ao serviço de voz dele. O Tino recebe só o texto."] },
+    { h: "4. Quem usa o aplicativo", l: ["Nome, e-mail e o resumo da senha.", "Sessões e tentativas de login: IP, navegador, data e hora (Marco Civil da Internet, art. 15).", "Registro de ações como apagar conversa, baixar modelo e guardar chave.", "Conversas, anexos, projetos, tarefas agendadas e arquivos criados, guardados no contêiner do motor.", "Chaves de API dos provedores que você ligar."] },
+    { h: "5. Para onde vai a conversa", l: ["Modelo do Ollama, no modo Conversa: fica no servidor.", "Modelo da nuvem: a mensagem, o histórico da conversa e os anexos vão para o provedor escolhido.", "Plugins: o serviço que você ligar recebe o que a ferramenta dele pedir e a chave de acesso que você informou.", "Modos Pesquisa e Agente: os termos da busca e o endereço das páginas abertas saem para a internet.", "Ditado: a transcrição é feita pelo navegador, que pode mandar o áudio ao serviço de voz dele. O Tino recebe só o texto."] },
     { h: "6. Com quem os dados passam", p: ["Nada é vendido, usado para anúncio ou para treinar modelo por nós. O servidor é da Contabo, empresa alemã, e fica na Europa."] },
     { h: "7. Fora do Brasil", p: ["O servidor fica na Europa e provedores de modelo podem estar em outros países. A transferência segue os arts. 33 a 36 da LGPD."] },
     { h: "8. Por quanto tempo", p: ["Os prazos estão em [Retenção e Descarte](/legal/retencao)."] },
     { h: "9. Seus direitos", p: [`Confirmação, acesso, correção, exclusão e oposição pela ${CONTATO}, com resposta em até 15 dias. Se não ficar satisfeito, procure a [ANPD](https://www.gov.br/anpd).`] } ] },
   { slug: "cookies", titulo: "Política de Cookies", resumo: "O que fica guardado no seu navegador.", secoes: [
     { h: "1. No site", p: ["As páginas públicas não gravam cookie. O tema claro ou escuro, o aviso de que a abertura já tocou e o texto que você começou a escrever ficam no armazenamento do próprio navegador.", "Se você mandar mensagem no chat, o navegador guarda o código da conversa, para continuar de onde parou."] },
-    { h: "2. No aplicativo", p: ["São necessários para funcionar. Nenhum é de publicidade."], l: ["`tino_sessao`: mantém você conectado, por 12 horas.", "`tino_sessao_etapa`: a segunda etapa do login, por 10 minutos.", "`tino_menu`: se o menu fica fixo ou solto.", "No armazenamento do navegador: o modelo escolhido, o tema e os rascunhos."] },
+    { h: "2. No aplicativo", p: ["São necessários para funcionar. Nenhum é de publicidade."], l: ["`tino_sessao`: mantém você conectado, por 12 horas.", "`tino_sessao_etapa`: a segunda etapa do login, por 10 minutos.", "`tino_menu`: se o menu fica fixo ou solto.", "No armazenamento do navegador: o modelo escolhido, o tema, a cor do personagem e os rascunhos."] },
     { h: "3. Como apagar", p: ["Limpe os dados do site nas configurações do navegador."] } ] },
   { slug: "lgpd", titulo: "LGPD: como cumprimos", resumo: "Como a Lei Geral de Proteção de Dados é seguida na prática.", secoes: [
     { h: "1. Papéis", p: ["Estevam Souza é o controlador dos dados de contato, de acesso e dos registros do site. Sobre os dados de outras pessoas que alguém colocar numa conversa, o controlador é quem colocou."] },
@@ -37,7 +37,7 @@ export const LEGAL: DocLegal[] = [
     { h: "6. Incidente", p: ["Se houver risco ou dano relevante, a ANPD e as pessoas afetadas são avisadas em até 3 dias úteis (Resolução CD/ANPD nº 15/2024)."] } ] },
   { slug: "licenca", titulo: "Licença de Uso do Software", resumo: "De quem é cada parte e o que se pode fazer com ela.", secoes: [
     { h: "1. O Tino", p: ["O site, o aplicativo, o nome e o símbolo são de Estevam Souza. Quem recebeu acesso pode usar o aplicativo; não pode revender nem publicar cópia com o mesmo nome."] },
-    { h: "2. O que vem de outros", l: ["Motor: ttyai, sobre o opencode, licença MIT (copyright 2025 opencode).", "Ollama: licença MIT.", "Modelos: cada um tem a licença de quem o publicou. Leia a do modelo antes de usar em trabalho pago."] },
+    { h: "2. O que vem de outros", l: ["Motor: ttyai, sobre o opencode, licença MIT (copyright 2025 opencode).", "Ollama: licença MIT.", "Movimento do personagem (@bible-strong/avatar) e cenas 3D (three.js): licença MIT. O desenho do personagem é do Tino.", "Modelos: cada um tem a licença de quem o publicou. Leia a do modelo antes de usar em trabalho pago."] },
     { h: "3. O que você cria", p: ["O Tino não pede direito nenhum sobre as respostas e os arquivos. O provedor do modelo pode ter regras próprias."] },
     { h: "4. Nomes", p: ["Os nomes de provedores e modelos são dos seus donos e aparecem só para identificar."] } ] },
   { slug: "dados", titulo: "Acordo de Tratamento de Dados", resumo: "Quando o aplicativo trata dados em nome de quem usa.", secoes: [

@@ -1,8 +1,8 @@
 {
   "name": "tino",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Tino: conversa com modelos do Ollama e de provedores, com a ttyai por tr\u00e1s",
+  "description": "Tino: conversa com modelos do Ollama e de provedores, com a ttyai por trás",
   "scripts": {
     "dev": "next dev -p 3040",
     "build": "next build",
@@ -11,19 +11,21 @@
     "testes": "tsx --test testes/*.test.ts"
   },
   "dependencies": {
+    "@bible-strong/avatar-react": "^1.3.0",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.2.0",
+    "@fontsource-variable/m-plus-1": "^6.0.1",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
     "lucide-react": "^1.94.0",
+    "marked": "^16.0.0",
     "next": "^16.5.3",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
-    "marked": "^16.0.0",
-    "shiki": "^3.0.0",
-    "@fontsource-variable/instrument-sans": "^5.2.0"
+    "shiki": "^3.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -34,7 +36,8 @@
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.1.2",
-    "tsx": "^4.20.0"
+    "three": "^0.188.0",
+    "tsx": "^4.20.0",
+    "typescript": "^7.1.2"
   }
 }

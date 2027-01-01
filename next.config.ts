@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { DENTRO } from "./src/lib/rotas";
 
 const csp = (extra = "") => [
   "default-src 'self'",
@@ -17,11 +18,12 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   compress: false, // o Traefik comprime; aqui tiraria o tamanho do download
-  turbopack: { root: __dirname },
+  turbopack: { root: __dirname, resolveAlias: { "ajv/dist/2020.js": "./src/lib/sem-ajv.ts" } },
   outputFileTracingRoot: __dirname,
   serverExternalPackages: ["pg"],
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
   images: { unoptimized: true },
+  async redirects() { return [{ source: "/criacoes", destination: "/biblioteca", permanent: true }]; },
   async headers() {
     const base = [
       { key: "Content-Security-Policy", value: csp(" https://sistemas.estevamsouza.com.br") },   // o chat de atendimento, só fora do painel
@@ -32,8 +34,10 @@ const config: NextConfig = {
     ];
     return [
       { source: "/:path*", headers: base },
+      // o quadro das cenas 3D não tem origem; sem isto o navegador não deixa carregar o three.js
+      { source: "/vendor/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "public, max-age=604800" }] },
       // aplicativo e login fora dos buscadores
-      ...["/novo", "/c/:path*", "/conversas", "/projetos/:path*", "/criacoes", "/modelos", "/ajustes", "/login"].map((source) => ({ source, headers: [{ key: "Content-Security-Policy", value: csp() }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
+      ...[...DENTRO, "/login"].map((source) => ({ source, headers: [{ key: "Content-Security-Policy", value: csp() }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
     ];
   },
 };

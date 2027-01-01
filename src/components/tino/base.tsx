@@ -1,4 +1,5 @@
 "use client";
+import { ferramenta } from "@/lib/ferramentas";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 /** Tudo que a tela pede ao motor passa por aqui. */
 export async function pede<T = unknown>(p: string, o: { m?: string; j?: unknown; corpo?: BodyInit; onde?: "motor" | "ollama" } = {}): Promise<T> {
@@ -11,7 +12,8 @@ export const em = (d: string) => `location%5Bdirectory%5D=${encodeURIComponent(d
 export type Sessao = { id: string; parentID?: string; agent?: string; model?: { id: string; providerID: string; variant?: string }; tokens: { input: number; output: number; reasoning: number }; cost: number; outcome?: string; time: { created: number; updated: number; archived?: number }; title?: string; metadata?: Record<string, unknown>; location: { directory: string } };
 export type Modelo = { id: string; providerID: string; name: string; type?: string; capabilities: { tools: boolean; input: string[] }; limit: { context: number }; enabled: boolean; status: string; variants?: { id: string }[] };
 export type Evento = { type: string; data?: Record<string, unknown> & { sessionID?: string; delta?: string } };
-export type Modo = "conversa" | "pesquisa" | "agente";
+/** Conversa, pesquisa, agente ou uma das ferramentas de lib/ferramentas. */
+export type Modo = string;
 export type Previa = { tipo: string; texto: string; titulo: string; imagem?: string; baixar?: string };
 export const RAIZ = "/projetos", P_PROJETOS = `${RAIZ}/p`, P_TAREFAS = `${RAIZ}/tarefas`, P_CRIACOES = `${RAIZ}/criacoes`;
 export const chave = (m: { providerID: string; id: string; variant?: string }) => `${m.providerID}/${m.id}${m.variant && m.variant !== "default" ? `#${m.variant}` : ""}`;
@@ -21,6 +23,7 @@ export const quando = (t: number) => { const s = (Date.now() - t) / 1000; return
 export const curtoTitulo = (t: string) => { const l = t.replace(/```[\s\S]*?```/g, " ").replace(/\s+/g, " ").trim(); return (l.length > 56 ? `${l.slice(0, 56).replace(/\s\S*$/, "")}...` : l) || "Conversa"; };
 export const conversaveis = (l: Modelo[]) => l.filter((m) => m.enabled && m.status !== "deprecated" && (!m.type || m.type === "chat") && !/guard|safety|translate|calibration/.test(m.id));
 export const grava = (caminho: string, c: BodyInit) => pede(`experimental/fs/write?${em(RAIZ)}&path=${encodeURIComponent(caminho)}`, { corpo: c });
+export type Plugin = { name: string; title?: string; status: { status: string; error?: string } };
 type Ctx = { modelos: Modelo[]; lerModelos: () => Promise<void>; sessoes: Sessao[] | null; lerSessoes: () => Promise<void>; ativas: Set<string>; ouvir: (f: (e: Evento) => void) => () => void; modelo: string; setModelo: (v: string) => void; modo: Modo; setModo: (m: Modo) => void; previa: Previa | null; setPrevia: (p: Previa | null) => void; aviso: string; avisar: (t: string) => void; ligado: boolean };
 const C = createContext<Ctx | null>(null);
 export const useTino = () => useContext(C)!;
@@ -58,7 +61,7 @@ export async function lerAnexo(f: File): Promise<Anexo> {
 const bytes = (u: string) => { const b = atob(u.slice(u.indexOf(",") + 1)), r = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; };
 /** Cria a conversa e manda a primeira mensagem. O título sai do texto, sem gastar uma chamada ao modelo. */
 export async function comeca(t: string, anexos: Anexo[], modelo: string, modo: Modo, pasta?: string) {
-  let dir = pasta ?? RAIZ; if (!pasta && modo === "agente") { dir = `${P_TAREFAS}/${new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-")}-${slug(curtoTitulo(t)).slice(0, 28) || "tarefa"}`; await grava(`${dir}/.tino`, "\n"); if (anexos.length) for (const a of anexos) await grava(`${dir}/${a.nome.replace(/[^\p{L}\p{N}._ -]/gu, "_").replace(/^\.+/, "")}`, bytes(a.uri)); }
+  let dir = pasta ?? RAIZ; if (!pasta && (modo === "agente" || ferramenta(modo)?.maquina)) { dir = `${P_TAREFAS}/${new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-")}-${slug(curtoTitulo(t)).slice(0, 28) || "tarefa"}`; await grava(`${dir}/.tino`, "\n"); if (anexos.length) for (const a of anexos) await grava(`${dir}/${a.nome.replace(/[^\p{L}\p{N}._ -]/gu, "_").replace(/^\.+/, "")}`, bytes(a.uri)); }
   const { data } = await pede<{ data: Sessao }>("session", { j: { title: curtoTitulo(t || anexos[0]?.nome || ""), agent: modo, model: ref(modelo), location: { directory: dir } } });
   await manda(data.id, t, anexos); return data.id;
 }
