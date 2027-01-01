@@ -3,27 +3,17 @@ import { useActionState, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { loginAction } from "./actions";
 
+const CAIXA = "ent-campo";
 export function LoginForm({ next }: { next?: string }) {
-  const [state, action, pending] = useActionState(loginAction, undefined);
-  const [show, setShow] = useState(false);
+  const [state, action, pending] = useActionState(loginAction, undefined), [show, setShow] = useState(false), [email, setEmail] = useState("");
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next ?? ""} />
-      <div className="grid gap-1.5">
-        <label className="text-[13px] font-semibold" htmlFor="email">E-mail</label>
-        <input id="email" name="email" type="email" autoComplete="username" required className="cb-input" />
-      </div>
-      <div className="grid gap-1.5">
-        <label className="text-[13px] font-semibold" htmlFor="password">Senha</label>
-        <div className="relative">
-          <input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required className="cb-input pr-11" />
-          <button type="button" onClick={() => setShow(!show)} className="cb-muted absolute inset-y-0 right-0 grid w-11 place-items-center" aria-label={show ? "Esconder senha" : "Mostrar senha"}>
-            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </button>
-        </div>
-      </div>
-      {state?.error && <p role="alert" className="rounded-[12px] bg-[var(--cb-down-soft)] px-3 py-2 text-[13.5px] font-semibold text-[var(--cb-down)]">{state.error}</p>}
-      <button disabled={pending} className="cb-btn cb-btn-ink w-full">{pending && <Loader2 className="size-4 animate-spin" />} Entrar</button>
+      <label className={CAIXA}><input id="email" name="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@exemplo.com" /><span>E-mail</span></label>
+      <div className={CAIXA}><input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required aria-label="Senha" placeholder="Sua senha" /><label htmlFor="password">Senha</label>
+        <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Esconder senha" : "Mostrar senha"} className="-mr-2 grid size-10 shrink-0 place-items-center rounded-[8px] text-(--t3) hover:text-(--t1)">{show ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}</button></div>
+      {state?.error && <p role="alert" className="rounded-[10px] bg-(--alerta-f) px-4 py-3 text-[14.5px] text-(--alerta)">{state.error}</p>}
+      <button disabled={pending} className="ent-manda">{pending && <Loader2 className="size-5 animate-spin" />}Entrar</button>
     </form>
   );
 }

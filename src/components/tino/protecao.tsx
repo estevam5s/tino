@@ -1,0 +1,39 @@
+"use client";
+import { Ban, Check, CircleAlert, Download, Lock, ShieldAlert } from "lucide-react";
+import { useState } from "react";
+import { bloquearIp, definirRegras, liberarIp, responderNova, trancarTudo } from "@/app/(app)/ajustes/acoes";
+import { comConfirmacao } from "@/components/seguranca/confirmar";
+import { dateTime } from "@/lib/format";
+import type { Evento, Nova, Ponto, Regras } from "@/lib/protecao";
+
+const H = ({ t, s }: { t: string; s?: string }) => <div><h2 className="font-medium">{t}</h2>{s && <p className="mt-0.5 text-[14px] text-(--t3)">{s}</p>}</div>;
+
+/** Alguém entrou por um navegador que a conta nunca usou. Aparece em qualquer tela até ter resposta. */
+export function AparelhoNovo({ l }: { l: Nova[] }) {
+  const [indo, setIndo] = useState(false), n = l[0]; if (!n) return null;
+  const r = async (eu: boolean) => { setIndo(true); await responderNova(n.id, eu).catch(() => null); setIndo(false); };
+  return <div role="alertdialog" aria-labelledby="ap-t" className="tn-solto fixed right-4 top-4 z-[80] w-[min(380px,calc(100vw-32px))] p-5"><div className="flex gap-3"><ShieldAlert className="size-5 shrink-0 text-(--alerta)" /><div><h2 id="ap-t" className="font-medium">Foi você que entrou?</h2><p className="mt-1 text-[14px] text-(--t2)">{n.aparelho}, em {dateTime(n.em)}, pelo endereço {n.ip ?? "desconhecido"}.</p></div></div><div className="mt-4 flex gap-2"><button type="button" disabled={indo} className="tn-b tn-b1 flex-1" onClick={() => void r(true)}>Fui eu</button><button type="button" disabled={indo} className="tn-b flex-1" onClick={() => void r(false)}>Não fui eu</button></div><p className="mt-3 text-[12.5px] text-(--t3)">“Não fui eu” encerra o acesso e bloqueia o endereço. Depois, troque a senha.</p></div>;
+}
+
+export function Exame({ p }: { p: Ponto[] }) {
+  const n = p.filter((x) => x.certo).length;
+  return <section className="tn-cartao p-5"><div className="flex flex-wrap items-end justify-between gap-3"><H t="Situação da conta" s={n === p.length ? "Nada a corrigir." : `${p.length - n} ${p.length - n === 1 ? "ponto pede" : "pontos pedem"} atenção.`} /><p className="text-[26px] font-medium tabular-nums tracking-[-.03em]">{n}<span className="text-[15px] text-(--t3)"> de {p.length}</span></p></div>
+    <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">{p.map((x) => <li key={x.nome} className="flex gap-3 border-t border-(--linha) py-3 text-[14px]">{x.certo ? <Check className="mt-0.5 size-4 shrink-0 text-[#047b5d] dark:text-[#52d0a4]" aria-label="Certo" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-(--alerta)" aria-label="Atenção" />}<span>{x.nome}{!x.certo && <span className="block text-[13px] text-(--t3)">{x.dica}</span>}</span></li>)}</ul></section>;
+}
+
+const TEMPO: [number, string][] = [[1, "1 hora"], [4, "4 horas"], [12, "12 horas"], [24, "1 dia"], [168, "7 dias"]], QTD: [number, string][] = [[0, "Sem limite"], [1, "Só 1"], [2, "2"], [3, "3"], [5, "5"]];
+export function Acesso({ r, ips }: { r: Regras; ips: { ip: string; em: string }[] }) {
+  const [ip, setIp] = useState(""), [av, setAv] = useState<{ t: string; mau?: boolean } | null>(null), [indo, setIndo] = useState(false), [certeza, setCerteza] = useState(false);
+  const faz = async (f: () => Promise<{ ok?: boolean; error?: string }>, certo: string) => { setIndo(true); setAv(null); try { const x = await comConfirmacao(f); setAv(x.ok ? { t: certo } : { t: x.error ?? "Não deu certo.", mau: true }); return !!x.ok; } catch { setAv({ t: "Sem resposta do servidor. Tente de novo.", mau: true }); return false; } finally { setIndo(false); } };
+  const regra = (e: HTMLSelectElement, h: number, l: number, era: number) => void faz(() => definirRegras(h, l), "Regra guardada.").then((ok) => { if (!ok) e.value = String(era); });
+  return <section className="tn-cartao grid gap-5 p-5"><H t="Regras de acesso" s="Valem para quem entra pelo Tino." /><div aria-live="polite" className={av ? "" : "hidden"}>{av && <p className={`rounded-[12px] px-3 py-2 text-[14px] ${av.mau ? "bg-(--alerta-f) text-(--alerta)" : "bg-(--f2)"}`}>{av.t}</p>}</div>
+    <div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-1.5 text-[14px]">Cada entrada vale por<select key={`h${r.horas}`} defaultValue={r.horas} disabled={indo} className="tn-campo" onChange={(e) => regra(e.target, Number(e.target.value), r.limite, r.horas)}>{TEMPO.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label><label className="grid gap-1.5 text-[14px]">Aparelhos abertos ao mesmo tempo<select key={`l${r.limite}`} defaultValue={r.limite} disabled={indo} className="tn-campo" onChange={(e) => regra(e.target, r.horas, Number(e.target.value), r.limite)}>{QTD.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label></div>
+    <div className="border-t border-(--linha) pt-5"><form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void faz(() => bloquearIp(ip), "Endereço bloqueado.").then((ok) => ok && setIp("")); }}><label className="grid min-w-[200px] flex-1 gap-1.5 text-[14px]">Bloquear um endereço IP<input value={ip} onChange={(e) => setIp(e.target.value)} required maxLength={45} placeholder="203.0.113.10" className="tn-campo" /></label><button className="tn-b !h-11" disabled={indo}><Ban className="size-4" />Bloquear</button></form>{ips.length > 0 && <ul className="mt-3 divide-y divide-(--linha)">{ips.map((x) => <li key={x.ip} className="flex items-center justify-between gap-3 py-2 text-[14px]"><span>{x.ip}<span className="block text-[12.5px] text-(--t3)">bloqueado em {dateTime(x.em)}</span></span><button type="button" disabled={indo} className="tn-b !h-9" onClick={() => void faz(() => liberarIp(x.ip), "Endereço liberado.")}>Liberar</button></li>)}</ul>}</div>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--linha) pt-5"><div><p className="text-[14px] font-medium">Trancar tudo agora</p><p className="text-[13px] text-(--t3)">Encerra a conta em todos os aparelhos, inclusive neste.</p></div>{certeza ? <div className="flex gap-2"><button type="button" className="tn-b" onClick={() => setCerteza(false)}>Cancelar</button><form action={trancarTudo}><button className="tn-b !border-(--alerta) !text-(--alerta)">Encerrar todos</button></form></div> : <button type="button" className="tn-b" onClick={() => setCerteza(true)}><Lock className="size-4" />Trancar</button>}</div></section>;
+}
+
+export function Historico({ l }: { l: Evento[] }) {
+  const [so, setSo] = useState(false), [todos, setTodos] = useState(false), f = so ? l.filter((x) => !x.certo) : l, m = todos ? f : f.slice(0, 10);
+  return <section className="tn-cartao p-5"><div className="flex flex-wrap items-center justify-between gap-3"><H t="Histórico da conta" s="Entradas, tentativas recusadas e mudanças." /><div className="flex flex-wrap gap-2"><button type="button" aria-pressed={so} className="tn-pil" onClick={() => setSo(!so)}>Só as recusadas</button><a href="/api/conta/dados?tipo=historico" download className="tn-b !h-8 !text-[13px]"><Download className="size-3.5" />Planilha</a><a href="/api/conta/dados" download className="tn-b !h-8 !text-[13px]"><Download className="size-3.5" />Meus dados</a></div></div>
+    {m.length ? <div className="rolar mt-4"><table className="tn-tabela !w-full"><thead><tr><th>O que</th><th>Quando</th><th>Endereço</th></tr></thead><tbody>{m.map((x) => <tr key={x.id}><td className={x.certo ? "" : "text-(--alerta)"}>{x.oque}</td><td className="whitespace-nowrap">{dateTime(x.em)}</td><td className="whitespace-nowrap">{x.ip ?? "sem registro"}</td></tr>)}</tbody></table></div> : <p className="mt-4 text-[14px] text-(--t3)">{so ? "Nenhuma tentativa recusada." : "Nada registrado."}</p>}{f.length > 10 && <button type="button" className="tn-b mt-4 !h-9" onClick={() => setTodos(!todos)}>{todos ? "Mostrar menos" : `Mostrar os ${f.length}`}</button>}</section>;
+}

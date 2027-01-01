@@ -166,7 +166,7 @@ export function Camadas({ e, chaves, comSenha = false }: { e: Estado; chaves: Ch
       </div>
 
       <div className={`${t.cartao} mt-4 flex flex-wrap items-center justify-between gap-3 p-5`}>
-        <label htmlFor="inativo" className="min-w-[220px] flex-1 text-[14px]"><b className="font-semibold">Sair sozinho quando parado</b><span className={`block text-[13px] ${t.suave}`}>A sessão termina depois deste tempo sem uso. Mesmo em uso, ela dura no máximo 12 horas.</span></label>
+        <label htmlFor="inativo" className="min-w-[220px] flex-1 text-[14px]"><b className="font-semibold">Sair sozinho quando parado</b><span className={`block text-[13px] ${t.suave}`}>A sessão termina depois deste tempo sem uso. O tempo máximo está em Regras de acesso.</span></label>
         <select id="inativo" key={e.inatividade} defaultValue={e.inatividade} disabled={!!fazendo} className={`${t.campo} !w-auto`} onChange={(x) => { const el = x.target, v = Number(el.value); rodar("inativo", () => comConfirmacao(() => definirInatividade(v)), "Tempo salvo.").then((r) => { if (!r?.ok) el.value = String(e.inatividade); }); }}>
           <option value={0}>Desligado</option><option value={15}>15 minutos</option><option value={30}>30 minutos</option><option value={60}>1 hora</option><option value={120}>2 horas</option>
         </select>

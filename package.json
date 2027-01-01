@@ -1,6 +1,6 @@
 {
   "name": "tino",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Tino: conversa com modelos do Ollama e de provedores, com a ttyai por trás",
   "scripts": {
@@ -15,6 +15,7 @@
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.2.0",
     "@fontsource-variable/m-plus-1": "^6.0.1",
+    "@paper-design/shaders-react": "^0.0.84",
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.1",
     "lucide-react": "^1.94.0",

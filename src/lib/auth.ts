@@ -3,11 +3,11 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { q, one } from "./db";
 import { sha256, token, verifyPassword } from "./crypto";
+import { cortarExcesso, regras } from "./protecao";
 import { abrirEtapa, estado, POLITICA, temSegunda, type Metodo } from "./seguranca";
 
 export const COOKIE = "tino_sessao";
 export const COOKIE_ETAPA = `${COOKIE}_etapa`;
-const HOURS = 12;
 
 export type Admin = { id: number; email: string; name: string; role: string; session_id: number };
 
@@ -22,16 +22,16 @@ export async function audit(adminId: number | null, action: string, target?: str
   ]);
 }
 
-/** Bloqueio: 5 falhas por conta ou 20 por IP em 15 minutos. */
+/** Bloqueio: endereço barrado pelo dono, 5 falhas por conta ou 20 por IP em 15 minutos. */
 export async function bloqueado(quem: string | null, ip: string): Promise<boolean> {
-  const r = await one<{ by_email: string; by_ip: string }>(
-    `select
+  const r = await one<{ by_email: string; by_ip: string; barrado: boolean }>(
+    `select exists (select 1 from ip_bloqueados where ip = $2) as barrado,
        count(*) filter (where email = $1) as by_email,
        count(*) filter (where ip = $2)    as by_ip
      from login_attempts where not ok and at > now() - interval '15 minutes'`,
     [quem, ip],
   );
-  return Number(r?.by_email) >= 5 || Number(r?.by_ip) >= 20;
+  return !!r?.barrado || Number(r?.by_email) >= 5 || Number(r?.by_ip) >= 20;
 }
 export const registrarTentativa = (quem: string, ip: string, ok: boolean) =>
   q("insert into login_attempts (email, ip, ok) values ($1,$2,$3)", [quem, ip, ok]);
@@ -42,16 +42,17 @@ const cookieSeguro = (maxAge: number) => ({
 
 /** Só chega aqui quem já passou por todas as etapas. */
 export async function abrirSessao(adminId: number, metodo: Metodo) {
-  const raw = token(), ip = await clientIp();
+  const raw = token(), ip = await clientIp(), { horas, limite } = await regras(adminId);
   const ua = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
-  await q(
+  const nova = await one<{ id: number }>(
     `insert into sessions (admin_id, token_hash, ip, user_agent, expires_at, method, confirmed_at, confirmed_by)
-     values ($1,$2,$3,$4, now() + interval '${HOURS} hours', $5, now(), $5)`,
-    [adminId, sha256(raw), ip, ua, metodo],
+     values ($1,$2,$3,$4, now() + make_interval(hours => $6), $5, now(), $5) returning id`,
+    [adminId, sha256(raw), ip, ua, metodo, horas],
   );
+  if (nova) await cortarExcesso(adminId, limite, nova.id);
   const a = await one<{ email: string }>("update admins set last_login_at = now() where id = $1 returning email", [adminId]);
   await audit(adminId, "login", a?.email, { metodo });
-  (await cookies()).set(COOKIE, raw, cookieSeguro(HOURS * 3600));
+  (await cookies()).set(COOKIE, raw, cookieSeguro(horas * 3600));
 }
 
 /** A pessoa provou que é ela nos últimos 10 minutos (opcionalmente, com um método específico). */
