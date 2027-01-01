@@ -66,8 +66,11 @@ jobs:
       - env: { CHAVE: "${{ secrets.ANDROID_CHAVE }}", SENHA: "${{ secrets.ANDROID_SENHA }}" }
         run: |
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/k"
-          dotnet publish Tino.Android -c Release -v q --nologo -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/k" -p:AndroidSigningKeyAlias=tino -p:AndroidSigningStorePass=env:SENHA -p:AndroidSigningKeyPass=env:SENHA; rm "$RUNNER_TEMP/k"
-          mkdir -p saida; cp "$(find Tino.Android/bin/Release -name '*-Signed.apk' | head -1)" "saida/Tino-$V-android.apk"; ls -la saida; "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs "saida/Tino-$V-android.apk" | head -4
+          dotnet publish Tino.Android -c Release -v q --nologo -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/k" -p:AndroidSigningKeyAlias=tino -p:AndroidSigningStorePass=env:SENHA -p:AndroidSigningKeyPass=env:SENHA
+          mkdir -p saida; cp "$(find Tino.Android/bin/Release -name '*-Signed.apk' | head -1)" "saida/Tino-$V-android.apk"
+          dotnet publish Tino.Android -c Release -r android-x64 -v q --nologo -p:Prova=sim -p:OutputPath=bin/prova/ -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/k" -p:AndroidSigningKeyAlias=tino -p:AndroidSigningStorePass=env:SENHA -p:AndroidSigningKeyPass=env:SENHA; rm "$RUNNER_TEMP/k"
+          cp "$(find Tino.Android/bin/prova -name '*-Signed.apk' | head -1)" prova.apk
+          ls -la saida; "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs "saida/Tino-$V-android.apk" | head -4
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: actions/upload-artifact@v4
         with: { name: pacote-android, path: apps/saida, retention-days: 14, compression-level: 0 }
@@ -95,9 +98,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: pacote-iphone, path: apps/saida, retention-days: 14, compression-level: 0 }
       - run: |
-          dotnet build Tino.iOS -c Debug -r iossimulator-arm64 -v q --nologo
-          A=$(find Tino.iOS/bin/Debug -name 'Tino.app' | head -1); D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in d for x in d[k] if 'iPhone' in x['name']][-1])")
-          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b > /dev/null; xcrun simctl install "$D" "$A"; xcrun simctl launch "$D" br.com.estevamsouza.tino; sleep 25; xcrun simctl io "$D" screenshot prova/iphone.png; xcrun simctl spawn "$D" launchctl list | grep -i tino
+          dotnet build Tino.iOS -c Debug -r iossimulator-arm64 -p:Prova=sim -p:EnableCodeSigning=false -v q --nologo
+          A=$(find Tino.iOS/bin/Debug -name 'Tino.app' | head -1); find "$A" -name '*.dylib' -exec codesign --force -s - --timestamp=none {} \;
+          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>application-identifier</key><string>br.com.estevamsouza.tino</string></dict></plist>' > e.plist; codesign --force -s - --timestamp=none --entitlements e.plist "$A"
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b > /dev/null; xcrun simctl install "$D" "$A"
+          xcrun simctl launch --console-pty "$D" br.com.estevamsouza.tino > prova/tudo.txt 2>&1 &
+          sleep 3; for i in $(seq 60); do sleep 2; if [ $i = 2 ]; then xcrun simctl io "$D" screenshot prova/iphone.png; fi; grep -q "TINO fim" prova/tudo.txt && break; done; sleep 2; xcrun simctl io "$D" screenshot prova/iphone-pagina.png
+          grep -o "TINO .*" prova/tudo.txt | tee prova/prova.txt; if grep -q FALHOU prova/prova.txt || ! grep -q isolada prova/prova.txt; then tail -60 prova/tudo.txt; exit 1; fi
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: prova-iphone, path: apps/prova, retention-days: 5 }

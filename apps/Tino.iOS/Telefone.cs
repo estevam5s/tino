@@ -13,7 +13,11 @@ public class Programa { static void Main(string[] a) => UIApplication.Main(a, nu
 [Register("Entrada")]
 public class Entrada : AvaloniaAppDelegate<App>
 {
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder b) { App.Plataforma = new Telefone(); return base.CustomizeAppBuilder(b).With(new FontManagerOptions { DefaultFamilyName = "avares://Tino.Nucleo/Assets/Fontes#Instrument Sans" }); }
+    protected override AppBuilder CustomizeAppBuilder(AppBuilder b) { App.Plataforma = new Telefone(); var c = base.CustomizeAppBuilder(b).With(new FontManagerOptions { DefaultFamilyName = "avares://Tino.Nucleo/Assets/Fontes#Instrument Sans" });
+#if PROVA
+        c = c.AfterSetup(_ => Avalonia.Threading.Dispatcher.UIThread.Post(() => { var t = Autoteste.Roda(x => Console.WriteLine("TINO " + x)); }, Avalonia.Threading.DispatcherPriority.Background));
+#endif
+        return c; }
 }
 
 /// <summary>O passe fica nas Chaves do iPhone, só neste aparelho e só com ele desbloqueado.</summary>

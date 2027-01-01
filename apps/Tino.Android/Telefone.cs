@@ -17,7 +17,11 @@ namespace Tino.Celular;
 [Application]
 public class Programa(nint h, JniHandleOwnership t) : AvaloniaAndroidApplication<App>(h, t)
 {
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder b) { App.Plataforma = new Telefone(this); return base.CustomizeAppBuilder(b).With(new FontManagerOptions { DefaultFamilyName = "avares://Tino.Nucleo/Assets/Fontes#Instrument Sans" }); }
+    protected override AppBuilder CustomizeAppBuilder(AppBuilder b) { App.Plataforma = new Telefone(this); var c = base.CustomizeAppBuilder(b).With(new FontManagerOptions { DefaultFamilyName = "avares://Tino.Nucleo/Assets/Fontes#Instrument Sans" });
+#if PROVA
+        c = c.AfterSetup(_ => Avalonia.Threading.Dispatcher.UIThread.Post(() => { var t = Autoteste.Roda(x => Console.WriteLine("TINO " + x)); }, Avalonia.Threading.DispatcherPriority.Background));
+#endif
+        return c; }
 }
 
 [Activity(Label = "Tino", Theme = "@style/Tino", Icon = "@mipmap/icone", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask, ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.UiMode | ConfigChanges.Density | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden)]
