@@ -1,7 +1,7 @@
 // Ferramentas de verdade, com o motor ligado. node testes/ferramentas.mjs tresd|slides|app|planilha|documento|dados|traduz|tarefa|plugin|meu
 import { writeFileSync } from "fs"; import { abre, B, F } from "./comum.mjs";
 const q = process.argv[2], t = await abre({ tema: "escuro" }), { p } = t; let n = 0, maus = 0; const ok = (c, x) => { n++; if (!c) maus++; console.log(c ? "ok " : "MAU", q, x); };
-const NOME = { tresd: "3D", slides: "Slides", app: "Criar app", planilha: "Planilhas", documento: "Documentos", dados: "Analisar dados", traduz: "Traduzir" };
+const NOME = { tresd: "3D", slides: "Slides", app: "Criar app", planilha: "Planilhas", documento: "Documentos", dados: "Analisar dados", traduz: "Traduzir", profunda: "Pesquisa aprofundada" };
 const fim = (ms = 170000) => p.waitForFunction(() => document.querySelector(".tn-acoes [aria-label='Copiar a resposta']") && !document.querySelector("[aria-label='Parar a resposta']"), null, { timeout: ms, polling: 500 });
 const manda = async (x) => { await p.locator(".tn-fila button", { hasText: NOME[q] }).first().click(); await p.locator("textarea[aria-label=Mensagem]").fill(x); await p.click("[aria-label=Enviar]"); await p.waitForURL(/\/c\/ses_/); };
 const apaga = async () => { await p.click("[aria-label='Apagar a conversa']"); await p.click("header button:has-text('Apagar') >> nth=0"); await p.waitForURL(/\/novo/); };
@@ -23,6 +23,7 @@ try {
     const ex = { planilha: ".xlsx", documento: ".docx", dados: ".png" }[q], g = r.find((x) => x[0].endsWith(ex)); ok(!!g && g[1] > 1500 && (q === "dados" ? g[2].includes("PNG") : g[2].startsWith("PK")), `arquivo ${g?.[0]} ${g?.[1]}`); if (q === "dados") ok(/600/.test(await p.locator(".tn-md").last().innerText()), "conta certa");
     await t.foto(`f-${q}`); if (!process.env.FICA) await apaga();
   }
+  if (q === "profunda") { await manda("Quando abre a safra da tainha em Santa Catarina e quem define as regras? Curto."); await p.waitForTimeout(8000); await t.foto("f-profunda-1"); await fim(280000); const x = await p.locator(".tn-md").last().innerText(), fontes = await p.locator(".tn-md a[href^=http]").count(); ok(await p.locator(".tn-ferr").count() > 0, "pesquisou"); ok(fontes >= 2, `fontes ${fontes}`); ok(/ (não|são|é|da|dos) /.test(x) && !/ the | and /i.test(x.replace(/\(.*?\)/g, "")), x.slice(0, 160).replace(/\n/g, " ")); await t.foto("f-profunda"); await apaga(); }
   if (q === "traduz") { await manda("Traduza para o inglês: a tainha chegou cedo este ano."); await fim(); ok(/mullet/i.test(await p.locator(".tn-md").last().innerText()), (await p.locator(".tn-md").last().innerText()).slice(0, 90)); await apaga(); }
   if (q === "tarefa") {
     await p.goto(`${B}/tarefas`); await p.click("text=Nova tarefa"); await p.fill("textarea", "Responda só a palavra PRONTO."); await p.selectOption("select >> nth=1", "conversa").catch(() => p.locator("form select").last().selectOption("conversa")); await p.locator("form input[placeholder=Opcional]").fill("Prova de tarefa"); await p.click("form button:has-text('Agendar')"); await p.waitForSelector("li:has-text('Prova de tarefa')"); ok(true, `agendada: ${await p.locator("li:has-text('Prova de tarefa') p").last().innerText()}`); await t.foto("f-tarefa");

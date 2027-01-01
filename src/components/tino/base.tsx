@@ -59,8 +59,12 @@ export async function lerAnexo(f: File): Promise<Anexo> {
   return { nome: f.name, tam: f.size, tipo, uri: tipo === "texto" ? u.replace(/^data:[^,]*,/, "data:text/plain;base64,") : tipo === "pdf" ? u.replace(/^data:[^,]*,/, "data:application/pdf;base64,") : u };
 }
 const bytes = (u: string) => { const b = atob(u.slice(u.indexOf(",") + 1)), r = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; };
+/** Página, slide e cena saem de um molde: pensar antes só atrasa (minutos sem nada na tela). Quem escolheu quanto pensar continua mandando. */
+export const direto = (v: string, modo: Modo, modelos: Modelo[]) => !v.includes("#") && ["slides", "tresd", "app"].includes(modo) && modelos.find((m) => chave(m) === v)?.variants?.some((x) => x.id === "none") ? `${v}#none` : v;
 /** Cria a conversa e manda a primeira mensagem. O título sai do texto, sem gastar uma chamada ao modelo. */
-export async function comeca(t: string, anexos: Anexo[], modelo: string, modo: Modo, pasta?: string) {
+export async function comeca(t: string, anexos: Anexo[], modelo: string, modo: Modo, pasta?: string, modelos: Modelo[] = []) {
+  // A lista pode não ter chegado ainda: quem escreve logo que a tela abre não pode cair no modo demorado.
+  modelo = direto(modelo, modo, modelos.length ? modelos : (await pede<{ data: Modelo[] }>(`model?${em(RAIZ)}`).catch(() => ({ data: [] }))).data);
   let dir = pasta ?? RAIZ; if (!pasta && (modo === "agente" || ferramenta(modo)?.maquina)) { dir = `${P_TAREFAS}/${new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-")}-${slug(curtoTitulo(t)).slice(0, 28) || "tarefa"}`; await grava(`${dir}/.tino`, "\n"); if (anexos.length) for (const a of anexos) await grava(`${dir}/${a.nome.replace(/[^\p{L}\p{N}._ -]/gu, "_").replace(/^\.+/, "")}`, bytes(a.uri)); }
   const { data } = await pede<{ data: Sessao }>("session", { j: { title: curtoTitulo(t || anexos[0]?.nome || ""), agent: modo, model: ref(modelo), location: { directory: dir } } });
   await manda(data.id, t, anexos); return data.id;
