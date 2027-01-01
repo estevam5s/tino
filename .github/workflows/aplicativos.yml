@@ -1,11 +1,12 @@
 name: Aplicativos
 # Monta e prova os aplicativos do Tino em cada sistema. Os pacotes ficam nos artefatos; apps/publicar.sh leva para a VPS.
-on: { workflow_dispatch: {}, push: { branches: [aplicativo], paths: ["apps/**", ".github/workflows/aplicativos.yml"] } }
+on: { workflow_dispatch: { inputs: { so: { description: "O que montar", type: choice, options: [tudo, computador, android, iphone], default: tudo } } } }
 permissions: { contents: read }
-concurrency: { group: aplicativos, cancel-in-progress: true }
+concurrency: { group: "aplicativos-${{ inputs.so }}", cancel-in-progress: true }
 env: { DOTNET_NOLOGO: 1, DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
 jobs:
   computador:
+    if: inputs.so == 'tudo' || inputs.so == 'computador'
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +51,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: "prova-${{ matrix.so }}-${{ matrix.arco }}", path: apps/prova, retention-days: 5 }
   android:
+    if: inputs.so == 'tudo' || inputs.so == 'android'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults: { run: { working-directory: apps } }
@@ -75,6 +77,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: prova-android, path: apps/prova, retention-days: 5 }
   iphone:
+    if: inputs.so == 'tudo' || inputs.so == 'iphone'
     runs-on: macos-26
     timeout-minutes: 60
     defaults: { run: { working-directory: apps } }
@@ -83,7 +86,8 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "10.0.x" }
-      - run: ls -d /Applications/Xcode*; xcodebuild -version; dotnet workload install ios; dotnet workload list
+      # o pacote da Apple e o Xcode precisam ser do mesmo número: 26.0 com 26.0
+      - run: sudo xcode-select -s /Applications/Xcode_26.0.1.app; xcodebuild -version; dotnet workload install ios; xcrun simctl list runtimes
       - run: |
           V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); mkdir -p saida prova
           dotnet build Tino.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ArchiveOnBuild=false -v q --nologo

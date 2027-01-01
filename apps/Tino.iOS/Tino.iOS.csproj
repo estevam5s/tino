@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-ios</TargetFramework><RootNamespace>Tino.Celular</RootNamespace><AssemblyName>Tino</AssemblyName><SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion><ApplicationId>br.com.estevamsouza.tino</ApplicationId><ApplicationTitle>Tino</ApplicationTitle><ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion><ApplicationVersion>$(Version)</ApplicationVersion><AppIcon>AppIcon</AppIcon></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-ios26.0</TargetFramework><RootNamespace>Tino.Celular</RootNamespace><AssemblyName>Tino</AssemblyName><SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion><ApplicationId>br.com.estevamsouza.tino</ApplicationId><ApplicationTitle>Tino</ApplicationTitle><ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion><ApplicationVersion>$(Version)</ApplicationVersion><AppIcon>AppIcon</AppIcon></PropertyGroup>
   <ItemGroup><PackageReference Include="Avalonia.iOS" /><ProjectReference Include="..\Tino\Tino.csproj" /></ItemGroup>
 </Project>
