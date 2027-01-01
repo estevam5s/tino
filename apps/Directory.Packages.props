@@ -6,6 +6,8 @@
     <PackageVersion Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Android" Version="12.2.2" />
     <PackageVersion Include="Avalonia.iOS" Version="12.2.2" />
+    <!-- mesma versão do SkiaSharp que o Avalonia usa; sem ela o iPhone fecha ao abrir -->
+    <PackageVersion Include="SkiaSharp.NativeAssets.iOS" Version="3.119.4" />
     <PackageVersion Include="Avalonia.Headless" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Skia" Version="12.2.2" />
     <PackageVersion Include="Avalonia.Controls.WebView" Version="12.1.2" />
