@@ -1,0 +1,118 @@
+name: Aplicativos
+# Monta e prova os aplicativos do Tino em cada sistema. Os pacotes ficam nos artefatos; apps/publicar.sh leva para a VPS.
+on: { workflow_dispatch: { inputs: { so: { description: "O que montar", type: choice, options: [tudo, computador, android, iphone, simulador], default: tudo } } } }
+permissions: { contents: read }
+concurrency: { group: "aplicativos-${{ inputs.so }}", cancel-in-progress: true }
+env: { DOTNET_NOLOGO: 1, DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
+jobs:
+  computador:
+    if: inputs.so == 'tudo' || inputs.so == 'computador'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, so: windows, arco: x64 }
+          - { os: windows-11-arm, so: windows, arco: arm64 }
+          - { os: macos-15, so: macos, arco: arm64 }
+          - { os: macos-15-intel, so: macos, arco: x64 }
+          - { os: ubuntu-24.04, so: linux, arco: x64 }
+          - { os: ubuntu-24.04-arm, so: linux, arco: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { shell: bash, working-directory: apps } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - run: echo "V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)" >> "$GITHUB_ENV"
+      - if: matrix.so == 'windows'
+        run: |
+          dotnet publish Tino.Desktop -c Release -r win-${{ matrix.arco }} -p:Version=$V -o saida/app -v q --nologo
+          choco install innosetup -y --no-progress > /dev/null || true
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" /Qp /DV=$V /DArco=${{ matrix.arco }} "/DPasta=$(cygpath -w "$PWD/saida/app")" "/O$(cygpath -w "$PWD/saida")" pacotes\\tino.iss
+          rm -rf saida/app
+          MSYS2_ARG_CONV_EXCL='*' "saida/Tino-$V-windows-${{ matrix.arco }}.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+          mkdir -p prova; (for i in $(seq 90); do sleep 1; [ -f prova/pronta ] && break; done; powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$i=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$i).CopyFromScreen(0,0,0,0,\$i.Size); \$i.Save('prova/tela.png')") &
+          P="$(cygpath "$LOCALAPPDATA")/Programs/Tino/Tino.exe"; ls -la "$P"; TINO_PROVA="$(cygpath -w "$PWD/prova")" "$P"; cat prova/prova.txt; wait
+      - if: matrix.so == 'macos'
+        run: |
+          PROVA=$PWD/Tino.app pacotes/macos.sh ${{ matrix.arco }} $V; mkdir -p prova
+          (for i in $(seq 60); do sleep 1; [ -f prova/pronta ] && break; done; screencapture -x prova/tela.png || true) & TINO_PROVA=$PWD/prova Tino.app/Contents/MacOS/Tino; cat prova/prova.txt; wait; rm -rf Tino.app
+      - if: matrix.so == 'linux'
+        run: |
+          sudo apt-get update -q > /dev/null; pacotes/linux.sh ${{ matrix.arco }} $V; sudo apt-get install -y -q ./saida/*.deb xvfb imagemagick x11-apps dbus-x11 > /dev/null; mkdir -p prova prova2
+          export LIBGL_ALWAYS_SOFTWARE=1
+          TINO_PROVA=$PWD/prova dbus-run-session xvfb-run -a -s "-screen 0 1440x900x24" bash -c '(for i in $(seq 60); do sleep 1; [ -f prova/pronta ] && break; done; import -window root prova/tela.png) & tino-app'; cat prova/prova.txt
+          chmod +x saida/*.AppImage; TINO_PROVA=$PWD/prova2 xvfb-run -a -s "-screen 0 1440x900x24" saida/*.AppImage --appimage-extract-and-run; cat prova2/prova.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "pacote-${{ matrix.so }}-${{ matrix.arco }}", path: apps/saida, retention-days: 14, compression-level: 0 }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "prova-${{ matrix.so }}-${{ matrix.arco }}", path: apps/prova, retention-days: 5 }
+  android:
+    if: inputs.so == 'tudo' || inputs.so == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults: { run: { working-directory: apps } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: dotnet workload install android
+      - env: { CHAVE: "${{ secrets.ANDROID_CHAVE }}", SENHA: "${{ secrets.ANDROID_SENHA }}" }
+        run: |
+          V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/k"
+          dotnet publish Tino.Android -c Release -v q --nologo -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/k" -p:AndroidSigningKeyAlias=tino -p:AndroidSigningStorePass=env:SENHA -p:AndroidSigningKeyPass=env:SENHA
+          mkdir -p saida; cp "$(find Tino.Android/bin/Release -name '*-Signed.apk' | head -1)" "saida/Tino-$V-android.apk"
+          dotnet publish Tino.Android -c Release -r android-x64 -v q --nologo -p:Prova=sim -p:OutputPath=bin/prova/ -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/k" -p:AndroidSigningKeyAlias=tino -p:AndroidSigningStorePass=env:SENHA -p:AndroidSigningKeyPass=env:SENHA; rm "$RUNNER_TEMP/k"
+          cp "$(find Tino.Android/bin/prova -name '*-Signed.apk' | head -1)" prova.apk
+          ls -la saida; "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs "saida/Tino-$V-android.apk" | head -4
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: actions/upload-artifact@v4
+        with: { name: pacote-android, path: apps/saida, retention-days: 14, compression-level: 0 }
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 34, arch: x86_64, target: google_apis, profile: pixel_6, working-directory: apps, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim", script: bash pacotes/prova-android.sh }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: prova-android, path: apps/prova, retention-days: 5 }
+  iphone:
+    if: inputs.so == 'tudo' || inputs.so == 'iphone' || inputs.so == 'simulador'
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults: { run: { working-directory: apps } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      # o pacote da Apple é o 26.0; o Xcode 26.2 é o primeiro da máquina que tem simulador
+      - run: sudo xcode-select -s /Applications/Xcode_26.2.app; xcodebuild -version; dotnet workload install ios; xcrun simctl list runtimes
+      - if: inputs.so != 'simulador'
+        run: |
+          V=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props); mkdir -p saida prova
+          dotnet build Tino.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false -p:ArchiveOnBuild=false -v q --nologo
+          A=$(find Tino.iOS/bin/Release -name 'Tino.app' -path '*ios-arm64*' | head -1); for b in libSkiaSharp libHarfBuzzSharp; do test -s "$A/Frameworks/$b.framework/$b"; done; for b in SkiaSharp HarfBuzzSharp; do grep -qa "@rpath/lib$b.framework" "$A/$b.dll"; done; mkdir -p p/Payload; cp -R "$A" p/Payload/; (cd p && zip -qry "../saida/Tino-$V-iphone.ipa" Payload); rm -rf p; ls -la saida; plutil -p "$A/Info.plist" | grep -iE "bundle|minimum" | head
+      - if: inputs.so != 'simulador'
+        uses: actions/upload-artifact@v4
+        with: { name: pacote-iphone, path: apps/saida, retention-days: 14, compression-level: 0 }
+      - run: |
+          mkdir -p prova
+          # no simulador, as permissões vão dentro do executável: na assinatura, o sistema recusa abrir o app
+          printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>application-identifier</key><string>br.com.estevamsouza.tino</string></dict></plist>' > "$PWD/e.plist"
+          dotnet build Tino.iOS -c Debug -r iossimulator-arm64 -p:Prova=sim -p:EnableCodeSigning=false "-p:MtouchExtraArgs=--gcc_flags=-Wl%2c-sectcreate%2c__TEXT%2c__entitlements%2c$PWD/e.plist" -v q --nologo
+          A=$(find Tino.iOS/bin/Debug -name 'Tino.app' | head -1); find "$A" -name '*.dylib' -exec codesign --force -s - --timestamp=none {} \;
+          ls "$A/Frameworks"; for q in "$A"/Frameworks/*.framework; do codesign --force -s - --timestamp=none "$q"; done; for b in libSkiaSharp libHarfBuzzSharp; do file "$A/Frameworks/$b.framework/$b"; otool -l "$A/Frameworks/$b.framework/$b" | grep -A4 -m1 BUILD_VERSION; done; otool -l "$A/Tino" | grep -A2 RPATH
+          codesign --force -s - --timestamp=none "$A"; otool -s __TEXT __entitlements "$A/Tino" | head -3
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b > /dev/null; xcrun simctl install "$D" "$A"
+          export SIMCTL_CHILD_MONO_LOG_LEVEL=debug SIMCTL_CHILD_MONO_LOG_MASK=dll
+          xcrun simctl launch --console-pty "$D" br.com.estevamsouza.tino > prova/tudo.txt 2>&1 &
+          sleep 3; for i in $(seq 60); do sleep 2; if [ $i = 2 ]; then xcrun simctl io "$D" screenshot prova/iphone.png; fi; grep -q "TINO fim" prova/tudo.txt && break; done; sleep 2; xcrun simctl io "$D" screenshot prova/iphone-pagina.png
+          grep -o "TINO .*" prova/tudo.txt | tee prova/prova.txt; if grep -q FALHOU prova/prova.txt || ! grep -q isolada prova/prova.txt; then grep -iE "skia|harf" prova/tudo.txt | head -40; grep -v "DllImport\|Mono:" prova/tudo.txt | tail -40; exit 1; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: prova-iphone, path: apps/prova, retention-days: 5 }

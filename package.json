@@ -1,6 +1,6 @@
 {
   "name": "tino",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "Tino: conversa com modelos do Ollama e de provedores, com a ttyai por trás",
   "scripts": {

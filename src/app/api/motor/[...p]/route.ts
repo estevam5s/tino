@@ -1,11 +1,11 @@
-import { audit, currentAdmin } from "@/lib/auth";
+import { audit, quemPede } from "@/lib/auth";
 import { AUTH, MOTOR } from "@/lib/motor";
 import { guardaMcp, tiraMcp } from "@/lib/mcp";
 import { liberada, mcpRuim, naPasta, reservado, tarefaRuim } from "@/lib/regras-motor";
 export const dynamic = "force-dynamic";
 const ANOTA = /connect\/key$|^credential\/|^experimental\/(mcp|automation)|^session\/[^/]+$/;
 async function passa(req: Request, { params }: { params: Promise<{ p: string[] }> }) {
-  const a = await currentAdmin(); if (!a || a.role !== "admin") return Response.json({ erro: "Sessão expirada. Entre de novo." }, { status: 401 });
+  const a = await quemPede(req); if (!a || a.role !== "admin") return Response.json({ erro: "Sessão expirada. Entre de novo." }, { status: 401 });
   const l = (await params).p, p = l.map(encodeURIComponent).join("/"), m = req.method, u = new URL(req.url);
   if (l.some((x) => x === "." || x === "..") || !liberada(m, p)) return Response.json({ erro: "Rota não liberada." }, { status: 404 });
   // pedido que muda algo precisa ter saído daqui

@@ -1,15 +1,15 @@
-import { audit, currentAdmin } from "@/lib/auth";
+import { audit, quemPede } from "@/lib/auth";
 import { MAIOR, OLLAMA } from "@/lib/motor";
 import { partesModelo } from "@/lib/nome-modelo";
 export const dynamic = "force-dynamic";
 const nao = (erro: string, status = 400) => Response.json({ erro }, { status }), gb = (n: number) => `${(n / 1e9).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} GB`;
 type P = { params: Promise<{ acao: string }> };
-export async function GET(_: Request, { params }: P) {
-  const a = await currentAdmin(); if (!a || a.role !== "admin") return nao("Sessão expirada. Entre de novo.", 401); if ((await params).acao !== "lista") return nao("Rota não liberada.", 404);
+export async function GET(req: Request, { params }: P) {
+  const a = await quemPede(req); if (!a || a.role !== "admin") return nao("Sessão expirada. Entre de novo.", 401); if ((await params).acao !== "lista") return nao("Rota não liberada.", 404);
   try { const pega = async (p: string) => (await fetch(`${OLLAMA}/api/${p}`, { cache: "no-store", signal: AbortSignal.timeout(8000) })).json(), [t, ps, v] = await Promise.all([pega("tags"), pega("ps"), pega("version")]); return Response.json({ modelos: t.models ?? [], ligados: (ps.models ?? []).map((x: { name: string }) => x.name), versao: v.version, maior: MAIOR }); } catch { return nao("O Ollama não respondeu.", 502); }
 }
 export async function POST(req: Request, { params }: P) {
-  const a = await currentAdmin(); if (!a || a.role !== "admin") return nao("Sessão expirada. Entre de novo.", 401); if (req.headers.get("x-tino") !== "1") return nao("Origem recusada.", 403);
+  const a = await quemPede(req); if (!a || a.role !== "admin") return nao("Sessão expirada. Entre de novo.", 401); if (req.headers.get("x-tino") !== "1") return nao("Origem recusada.", 403);
   const { acao } = await params, m = partesModelo(String(((await req.json().catch(() => ({}))) as { nome?: string }).nome ?? "")); if (!m) return nao("Escreva o nome como aparece no Ollama, por exemplo qwen3.5:2b.");
   try {
     if (acao === "apagar") { const r = await fetch(`${OLLAMA}/api/delete`, { method: "DELETE", body: JSON.stringify({ model: m.inteiro }) }); if (!r.ok) return nao("Não consegui apagar esse modelo.", 502); await audit(a.id, "tino_apagar_modelo", m.inteiro); return Response.json({ ok: true }); }

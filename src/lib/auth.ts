@@ -90,13 +90,26 @@ export async function currentAdmin(): Promise<Admin | null> {
   const a = await one<Admin>(
     `select a.id, a.email, a.name, a.role, s.id as session_id
        from sessions s join admins a on a.id = s.admin_id left join admin_security g on g.admin_id = a.id
-      where not a.suspenso and s.token_hash = $1 and s.revoked_at is null and s.expires_at > now()
+      where not a.suspenso and s.token_hash = $1 and s.method is distinct from 'aplicativo' and s.revoked_at is null and s.expires_at > now()
         and (coalesce(g.idle_minutes, 0) = 0 or s.last_seen_at > now() - make_interval(mins => g.idle_minutes))`,
     [sha256(raw)],
   );
   if (a) await q("update sessions set last_seen_at = now() where id = $1 and last_seen_at < now() - interval '1 minute'", [a.session_id]);
   return a;
 }
+
+/** Aplicativos: passe no cabeçalho, só nas rotas /api. Uma sessão do navegador não vale aqui, nem o contrário. */
+export async function contaDoPasse(req: Request): Promise<Admin | null> {
+  const raw = req.headers.get("authorization")?.match(/^Bearer ([\w-]{20,200})$/)?.[1]; if (!raw) return null;
+  const a = await one<Admin>(
+    `select a.id, a.email, a.name, a.role, s.id as session_id from sessions s join admins a on a.id = s.admin_id
+      where not a.suspenso and s.token_hash = $1 and s.method = 'aplicativo' and s.revoked_at is null and s.expires_at > now()`, [sha256(raw)]);
+  // cada uso renova: 30 dias parado e o aplicativo precisa ser liberado de novo
+  if (a) await q("update sessions set last_seen_at = now(), expires_at = now() + interval '30 days' where id = $1 and last_seen_at < now() - interval '1 minute'", [a.session_id]);
+  return a;
+}
+/** Quem está pedindo, pelo navegador ou pelo aplicativo. */
+export const quemPede = async (req: Request) => (req.headers.has("authorization") ? contaDoPasse(req) : currentAdmin());
 
 export async function requireAdmin(): Promise<Admin> {
   const a = await currentAdmin();
