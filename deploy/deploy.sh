@@ -8,7 +8,8 @@ N=tino; HOST=${VPS_HOST:-root@77.216.203.35}; KEY=${VPS_KEY:-$HOME/.ssh/nexodesk
 [ -e .env.local ] && { echo "Tire o .env.local desta cópia: ele entraria na compilação."; exit 1; }
 APP_URL=https://tino.77-216-203-35.sslip.io npx next build
 P=.next/standalone
-rm -rf .next/standalone/testes .next/standalone/docs; cp -R .next/static "$P/.next/static"; cp -R public sql scripts "$P/"; cp Dockerfile "$P/"
+rm -rf .next/standalone/testes .next/standalone/docs .next/standalone/apps;   # os aplicativos vão por apps/publicar.sh
+cp -R .next/static "$P/.next/static"; cp -R public sql scripts "$P/"; cp Dockerfile "$P/"
 COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --exclude '.env*' --exclude '._*' --exclude '@img' -czf - -C "$P" . | $SSH "$HOST" "docker build -q --pull=false -t $N:nova -"
 $SSH "$HOST" "set -e; umask 077; mkdir -p /opt/$N/apps; chmod 755 /opt/$N/apps
   # mesma conta da ttyai: banco e chave de cifra vêm de lá; a senha do motor vem do motor
